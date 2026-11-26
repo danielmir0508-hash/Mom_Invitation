@@ -172,7 +172,7 @@
       line-height: 1.6;
     }
 
-    /* --- MARCO DE CARICATURA --- */
+    /* --- MARCO DE CARICATURA (VERTICAL) --- */
     .avatar-wrapper {
       display: flex;
       justify-content: center;
@@ -180,18 +180,18 @@
     }
 
     .avatar-frame {
-  width: 260px;
-  height: 345px;
-  border-radius: 24px;
-  border: 5px solid #fff;
-  box-shadow: 0 12px 30px rgba(200, 109, 81, 0.18);
-  overflow: hidden;
-  background: linear-gradient(135deg, #fcebd7, #f7d9c4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
+      width: 260px;
+      height: 345px;
+      border-radius: 24px;
+      border: 5px solid #fff;
+      box-shadow: 0 12px 30px rgba(200, 109, 81, 0.18);
+      overflow: hidden;
+      background: linear-gradient(135deg, #fcebd7, #f7d9c4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
 
     .avatar-frame img {
       width: 100%;
@@ -304,9 +304,87 @@
       font-weight: 500;
     }
 
+    /* --- BOTÓN DE CONFIRMACIÓN CON ANIMACIÓN --- */
+    .confirm-wrapper {
+      text-align: center;
+      margin: 2.5rem 0 1.5rem;
+      position: relative;
+    }
+
+    .btn-confirm {
+      background: linear-gradient(135deg, #2e7d32, var(--secondary));
+      color: #fff;
+      border: none;
+      padding: 1.1rem 2.8rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(74, 107, 93, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-confirm:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(74, 107, 93, 0.45);
+      background: linear-gradient(135deg, #388e3c, #527566);
+    }
+
+    .btn-confirm:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    /* Pequeño brillo animado en el botón */
+    .btn-confirm::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      transform: rotate(45deg);
+      transition: 0.5s;
+      opacity: 0;
+    }
+
+    .btn-confirm:hover::after {
+      animation: shine 1.5s infinite;
+      opacity: 1;
+    }
+
+    @keyframes shine {
+      0% { left: -50%; top: -50%; }
+      100% { left: 100%; top: 100%; }
+    }
+
+    /* Mensaje de confirmación en pantalla */
+    .alert-success {
+      display: none;
+      background: #eef4f1;
+      border: 1px solid #c2dbcd;
+      color: #274e13;
+      padding: 1rem;
+      border-radius: 16px;
+      font-weight: 600;
+      margin-top: 1rem;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
     .footer {
       text-align: center;
-      padding-top: 1.25rem;
+      padding-top: 1.5rem;
       border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.95rem;
@@ -316,12 +394,36 @@
       color: var(--primary-dark);
     }
 
-    /* --- CONFETI --- */
+    /* --- CANVAS CONFETI Y ELEMENTOS VOLADORES --- */
     canvas#confetti {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 30;
+    }
+
+    /* Emojis animados para simular "bombos y platillos" */
+    .flying-party {
+      position: fixed;
+      pointer-events: none;
+      z-index: 29;
+      font-size: 2.2rem;
+      user-select: none;
+      animation: flyUpAndFade 1.6s ease-out forwards;
+    }
+
+    @keyframes flyUpAndFade {
+      0% {
+        transform: translate(0, 0) scale(0.3) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y)) scale(1.4) rotate(var(--rot));
+        opacity: 0;
+      }
     }
   </style>
 </head>
@@ -351,7 +453,6 @@
       </header>
 
       <!-- IMAGEN CARICATURESCA -->
-      <!-- Reemplaza "tatis-caricatura.png" por el nombre del archivo en tu repositorio -->
       <div class="avatar-wrapper">
         <div class="avatar-frame">
           <img
@@ -410,6 +511,16 @@
         <div class="tip">📸 Buena energía y cámara</div>
       </div>
 
+      <!-- BOTÓN INTERACTIVO DE CONFIRMACIÓN -->
+      <div class="confirm-wrapper">
+        <button class="btn-confirm" id="confirmBtn">
+          <span>¡Confirmo Asistencia! 🥳</span>
+        </button>
+        <div class="alert-success" id="successMsg">
+          ¡Qué felicidad! Confirmaste tu asistencia para el gran día. 🎉🥁✨
+        </div>
+      </div>
+
       <footer class="footer">
         ¡Te esperamos para celebrar a <strong>Tatis</strong> en familia! 💛
       </footer>
@@ -420,6 +531,8 @@
     const openBtn = document.getElementById('openBtn');
     const cover = document.getElementById('cover');
     const invitation = document.getElementById('invitation');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const successMsg = document.getElementById('successMsg');
 
     openBtn.addEventListener('click', () => {
       cover.classList.add('hidden');
@@ -427,26 +540,84 @@
       requestAnimationFrame(() => {
         invitation.classList.add('animate-in');
       });
-      launchConfetti();
+      launchConfetti(80);
     });
 
-    // Confeti ligero sin librerías externas
-    function launchConfetti() {
+    // Evento para el gran botón de confirmación con bombos y platillos
+    confirmBtn.addEventListener('click', () => {
+      // Lanzamos una tremenda lluvia de confeti (cantidad masiva: 250)
+      launchConfetti(250);
+
+      // Desatamos la lluvia animada de emojis de celebración
+      celebrateWithEmojis();
+
+      // Mostramos el mensaje flotante de agradecimiento
+      successMsg.style.display = 'block';
+
+      // Añadimos un pequeño rebote interactivo al botón al darle clic
+      confirmBtn.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        confirmBtn.style.transform = 'none';
+        confirmBtn.disabled = true; // Desactivar para que no sigan haciendo spam
+        confirmBtn.innerHTML = '¡Asistencia Confirmada! ❤️';
+        confirmBtn.style.background = '#4a6b5d'; // Cambia a verde en confirmación
+      }, 150);
+    });
+
+    // Función para arrojar emojis por toda la pantalla (bombos y platillos)
+    function celebrateWithEmojis() {
+      const emojiOptions = ['🎉', '🥳', '🥁', '🎺', '🎈', '✨', '👏', '🎶', '🍰'];
+      const numberOfEmojis = 45; // Cantidad visible para generar el impacto de festival
+
+      for (let i = 0; i < numberOfEmojis; i++) {
+        const emoji = document.createElement('div');
+        emoji.className = 'flying-party';
+        emoji.innerText = emojiOptions[Math.floor(Math.random() * emojiOptions.length)];
+        
+        // Posicionamiento de origen cerca del botón
+        const rect = confirmBtn.getBoundingClientRect();
+        const startX = rect.left + rect.width / 2 + window.scrollX;
+        const startY = rect.top + rect.height / 2 + window.scrollY;
+        
+        emoji.style.left = `${startX}px`;
+        emoji.style.top = `${startY}px`;
+
+        // Dirección aleatoria (arriba y hacia los costados)
+        const distanceX = (Math.random() - 0.5) * window.innerWidth * 0.8;
+        const distanceY = -(Math.random() * 400 + 150);
+        const randomRotation = (Math.random() - 0.5) * 720;
+
+        emoji.style.setProperty('--x', `${distanceX}px`);
+        emoji.style.setProperty('--y', `${distanceY}px`);
+        emoji.style.setProperty('--rot', `${randomRotation}deg`);
+
+        document.body.appendChild(emoji);
+
+        // Removemos del HTML al finalizar la animación para no consumir memoria
+        setTimeout(() => {
+          emoji.remove();
+        }, 1600);
+      }
+    }
+
+    // Algoritmo de confeti de alto rendimiento sin librerías
+    let confettiAnimationFrame;
+    function launchConfetti(count) {
       const canvas = document.getElementById('confetti');
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = ['#c86d51', '#e9b949', '#4a6b5d', '#f2a65a', '#e07a5f'];
-      const pieces = Array.from({ length: 90 }, () => ({
+      const colors = ['#c86d51', '#e9b949', '#4a6b5d', '#f2a65a', '#e07a5f', '#2e7d32'];
+      const pieces = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
-        y: Math.random() * -canvas.height * 0.5,
+        y: Math.random() * -canvas.height * 0.6 - 20,
         r: Math.random() * 6 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
-        vy: Math.random() * 3 + 2.5,
-        vx: (Math.random() - 0.5) * 2.5,
+        vy: Math.random() * 4 + 3,
+        vx: (Math.random() - 0.5) * 5,
         rot: Math.random() * 360,
-        vrot: (Math.random() - 0.5) * 8
+        vrot: (Math.random() - 0.5) * 12
       }));
 
       let frames = 0;
@@ -460,16 +631,17 @@
           ctx.translate(p.x, p.y);
           ctx.rotate((p.rot * Math.PI) / 180);
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.65);
           ctx.restore();
         });
         frames++;
-        if (frames < 150) {
-          requestAnimationFrame(draw);
+        if (frames < 180) {
+          confettiAnimationFrame = requestAnimationFrame(draw);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
       }
+      cancelAnimationFrame(confettiAnimationFrame);
       draw();
     }
   </script>
