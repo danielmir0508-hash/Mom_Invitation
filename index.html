@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Cumpleaños de Tatis en Guatavita!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbf7f0;
+      --card: #ffffff;
+      --primary: #c86d51;      /* Terracota colonial */
+      --primary-dark: #a6533a;
+      --secondary: #4a6b5d;    /* Verde montaña */
+      --accent: #e9b949;       /* Dorado festivo */
+      --text: #2d2926;
+      --muted: #6b635b;
+      --border: #efe5d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: radial-gradient(circle at 20% 20%, rgba(233, 185, 73, 0.12), transparent 40%),
+                        radial-gradient(circle at 80% 80%, rgba(74, 107, 93, 0.1), transparent 40%);
+    }
+
+    /* --- PORTADA --- */
+    #cover {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(160deg, #fffaf2 0%, #f5e6d3 100%);
+      z-index: 20;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    #cover.hidden {
+      opacity: 0;
+      transform: translateY(-24px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(200, 109, 81, 0.12);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .cover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .cover-title span {
+      color: var(--primary);
+      font-style: italic;
+    }
+
+    .cover-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.6;
+      margin-bottom: 2.25rem;
+    }
+
+    .btn-continue {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 1rem 2.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(200, 109, 81, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-continue:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(200, 109, 81, 0.45);
+    }
+
+    .btn-continue:active {
+      transform: scale(0.97);
+    }
+
+    /* --- INVITACIÓN --- */
+    #invitation {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+      display: none;
+    }
+
+    #invitation.visible {
+      display: block;
+    }
+
+    #invitation.animate-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: clamp(1.5rem, 5vw, 3rem);
+      box-shadow: 0 20px 50px rgba(45, 41, 38, 0.06);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .date-pill {
+      display: inline-block;
+      background: #eef4f1;
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* --- MARCO DE CARICATURA --- */
+    .avatar-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.75rem 0 2.25rem;
+    }
+
+    .avatar-frame {
+      width: 220px;
+      height: 220px;
+      border-radius: 24px;
+      border: 5px solid #fff;
+      box-shadow: 0 12px 30px rgba(200, 109, 81, 0.18);
+      overflow: hidden;
+      background: linear-gradient(135deg, #fcebd7, #f7d9c4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-placeholder {
+      text-align: center;
+      padding: 1rem;
+      color: var(--primary-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .avatar-placeholder span {
+      display: block;
+      font-size: 2.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    /* --- ITINERARIO --- */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      margin-bottom: 1.25rem;
+      color: var(--secondary);
+      text-align: center;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .event {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      background: #fcfaf7;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .event-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+      background: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    .event-time {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .event h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .event p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* --- ALERTA DE PUNTUALIDAD --- */
+    .alert-box {
+      background: #fff6e5;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 2rem;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #5c4716;
+    }
+
+    /* --- TIPS --- */
+    .tips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .tip {
+      background: #f4f7f5;
+      border-radius: 14px;
+      padding: 0.9rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .footer strong {
+      color: var(--primary-dark);
+    }
+
+    /* --- CONFETI --- */
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <!-- PANTALLA DE PORTADA -->
+  <section id="cover">
+    <span class="badge">Invitación Especial</span>
+    <h1 class="cover-title">¡Celebramos a <span>Tatis</span>!</h1>
+    <p class="cover-sub">
+      Este sábado nos vamos de paseo en familia para festejar su cumpleaños como se merece.
+    </p>
+    <button class="btn-continue" id="openBtn">Continuar ✨</button>
+  </section>
+
+  <!-- CONTENIDO DE LA INVITACIÓN -->
+  <main id="invitation">
+    <div class="card">
+      <header class="header">
+        <span class="date-pill">Sábado 28 de noviembre · Guatavita</span>
+        <h1>¡Feliz Cumpleaños, Tatis!</h1>
+        <p>
+          Queremos pasar un día increíble en familia, desconectarnos un rato y celebrar la vida de Tatis en el encanto de Guatavita.
+        </p>
+      </header>
+
+      <!-- IMAGEN CARICATURESCA -->
+      <!-- Reemplaza "tatis-caricatura.png" por el nombre del archivo en tu repositorio -->
+      <div class="avatar-wrapper">
+        <div class="avatar-frame">
+          <img
+            src="tatis-caricatura.png"
+            alt="Caricatura de Tatis"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <div class="avatar-placeholder" style="display: none;">
+            <span>🎂</span>
+            Aquí irá la caricatura de Tatis
+          </div>
+        </div>
+      </div>
+
+      <!-- AVISO DE PUNTUALIDAD -->
+      <div class="alert-box">
+        <strong>⏰ ¡Súper importante la puntualidad!</strong><br />
+        Salimos a las <strong>10:00 a.m. en punto</strong>. Ya sabemos que salir de Bogotá un sábado puede volverse una pesadilla si nos cogemos de la tarde, así que arranquemos juiciosos para aprovechar el día.
+      </div>
+
+      <!-- ITINERARIO -->
+      <h2 class="section-title">El plan del día</h2>
+      <div class="timeline">
+        <div class="event">
+          <div class="event-icon">🚗</div>
+          <div>
+            <div class="event-time">10:00 a.m.</div>
+            <h3>Salida puntual rumbo a Guatavita</h3>
+            <p>Nos encontramos listos para arrancar sin contratiempos y disfrutar el camino.</p>
+          </div>
+        </div>
+
+        <div class="event">
+          <div class="event-icon">🍽️</div>
+          <div>
+            <div class="event-time">1:30 p.m.</div>
+            <h3>Almuerzo de celebración</h3>
+            <p>El lugar es sorpresa, pero prometemos buena comida y el mejor ambiente para brindar por Tatis.</p>
+          </div>
+        </div>
+
+        <div class="event">
+          <div class="event-icon">🍰</div>
+          <div>
+            <div class="event-time">En la tarde</div>
+            <h3>Postrecito y paseo por el pueblo</h3>
+            <p>Después del almuerzo nos vamos a comer algo dulce en el pueblo y caminar para disfrutar la arquitectura y el encanto de Guatavita.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECOMENDACIONES -->
+      <div class="tips">
+        <div class="tip">🧥 Llevar saco o chaqueta</div>
+        <div class="tip">👟 Zapatos cómodos</div>
+        <div class="tip">📸 Buena energía y cámara</div>
+      </div>
+
+      <footer class="footer">
+        ¡Te esperamos para celebrar a <strong>Tatis</strong> en familia! 💛
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const openBtn = document.getElementById('openBtn');
+    const cover = document.getElementById('cover');
+    const invitation = document.getElementById('invitation');
+
+    openBtn.addEventListener('click', () => {
+      cover.classList.add('hidden');
+      invitation.classList.add('visible');
+      requestAnimationFrame(() => {
+        invitation.classList.add('animate-in');
+      });
+      launchConfetti();
+    });
+
+    // Confeti ligero sin librerías externas
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#c86d51', '#e9b949', '#4a6b5d', '#f2a65a', '#e07a5f'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        r: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
